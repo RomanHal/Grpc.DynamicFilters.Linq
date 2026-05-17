@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Grpc.DynamicFilters.Linq.Client/Grpc.DynamicFilters.Linq.Client.csproj" />
+  <Project Path="Grpc.DynamicFilters.Linq.Server/Grpc.DynamicFilters.Linq.Server.csproj" />
+  <Project Path="Grpc.DynamicFilters.Linq/Grpc.DynamicFilters.Linq.csproj" />
+  <Project Path="GrpcTestClient/GrpcTestClient.csproj" />
+  <Project Path="GrpcTestService/GrpcTestService.csproj" />
+  <Project Path="TestProject1/Grpc.DynamicFilters.Linq.Tests.csproj" />
+</Solution>

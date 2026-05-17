@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>bf11ad82-09b0-4d8d-9b05-e241767f3ad5</UserSecretsId>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+  </PropertyGroup>
+
+  <ItemGroup>
+	  <Protobuf Include="..\Grpc.DynamicFilters.Linq\Protos\ExpressionNode.proto" GrpcServices="None" CompileOutputs="false" />
+	  <Protobuf Include="..\Grpc.DynamicFilters.Linq\Protos\ScalarResponse.proto" GrpcServices="None" CompileOutputs="false" />
+    <Protobuf Include="Protos\greet.proto" GrpcServices="Server" AdditionalImportDirs="..\Grpc.DynamicFilters.Linq\Protos\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" Version="2.80.0" />
+	  <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.7" />
+	  <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.7" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Grpc.DynamicFilters.Linq.Server\Grpc.DynamicFilters.Linq.Server.csproj" />
+  </ItemGroup>
+
+</Project>

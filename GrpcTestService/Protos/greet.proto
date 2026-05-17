@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+option csharp_namespace = "GrpcTestContract";
+import "ExpressionNode.proto";
+import "ScalarResponse.proto";
+
+
+package greet;
+
+// The greeting service definition.
+service Greeter {
+  // Sends a greeting
+  rpc SayHello2 (ExpressionNode) returns (HelloReply);
+  rpc ScalarSayHello2 (ExpressionNode) returns (ScalarResponse);
+}
+
+// The request message containing the user's name.
+
+
+// The response message containing the greetings.
+message HelloReply {
+  repeated Hello hellos = 1;
+}
+
+message Hello {
+  string name = 1;
+  int32 id = 2;
+  double value =3; 
+}

@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "GrpcTestClient": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}

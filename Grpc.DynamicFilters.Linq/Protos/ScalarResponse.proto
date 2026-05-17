@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+
+import "google/protobuf/any.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
+
+message ScalarResponse
+{
+	oneof kind {
+		string string_val = 1;
+		bool bool_val = 2;
+		int32 int_val = 3;
+		int64 long_val = 4;
+		float float_val = 5;
+		double double_val = 6;
+		string decimal_val = 7;     // Decimal najlepiej przesyłać jako string
+  }
+}

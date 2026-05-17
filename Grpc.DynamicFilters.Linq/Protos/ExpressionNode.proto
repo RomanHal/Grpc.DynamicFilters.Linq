@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+
+import "google/protobuf/any.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
+
+message ExpressionNode
+{
+	oneof NodeValue 
+	{
+		ValueNode value = 1;
+		LogicalNode logical = 2;
+		ComparisonNode comparison = 3;
+		CallNode call = 4;
+		LambdaNode lambda = 5;
+		PropertyNode property =6;
+		ParameterNode param =7;
+		bool root=8;
+	}
+}
+
+message ValueNode
+{
+  oneof kind {
+    string string_val = 1;
+    bool bool_val = 2;
+    int32 int_val = 3;
+    int64 long_val = 4;
+    float float_val = 5;
+    double double_val = 6;
+    string decimal_val = 7;     
+    bytes bytes_val = 8;       
+    string guid_val = 9;       
+    google.protobuf.Timestamp datetime_val = 10;
+    google.protobuf.Duration timespan_val = 11;
+    int32 enum_val = 12;      
+	ListValue values = 13;
+  }
+    bool null_val = 14;
+	bool nullable = 15;
+}
+
+message ListValue
+{
+	repeated ValueNode values = 1;
+	bool is_empty =2;
+	bool is_null = 3;
+}
+
+message LogicalNode
+{
+	enum LogicalOperator
+	{
+		Unknown = 0;
+		And =1;
+		Nand =2;
+		Or =3;
+		Nor =4;
+		Xor =5;
+		Xnor =6;
+	}
+	ExpressionNode LeftNode=1;
+	LogicalOperator Operator =2;
+	ExpressionNode RightNode =3;
+}
+
+message PropertyNode
+{
+	string PropertyName = 1;
+	ExpressionNode InnerNode = 2;
+}
+
+message ParameterNode
+{
+	string TypeName = 1;
+	int32 RefId = 2;
+}
+
+
+message ComparisonNode
+{
+	enum ComparisonType
+	{
+		Unknown = 0;
+		Greater= 1;
+		GreaterOrEqual= 2;
+		Less = 3;
+		LessOrEqual = 4;
+		Equal =5;
+		NotEqual =6;
+	}
+	ExpressionNode LeftNode=1;
+	ComparisonType Comparison=2;
+	ExpressionNode RightNode=3;
+}
+
+message LambdaNode
+{
+	ExpressionNode Body =1;
+	repeated ExpressionNode Parameters = 2;
+}
+
+message CallNode
+{
+	MethodInfoValue Method =1;
+	optional ExpressionNode Instance =2;
+	repeated  ExpressionNode Args =4;
+	ExpressionNode Body =5;
+}
+
+message MethodInfoValue
+{
+	enum MethodName
+	{
+		Unknown=0;
+		ToUpper=1;
+		ToLower=2;
+		Contains =3;
+		StartsWith =4;
+		EndsWith =5;
+		IsNullOrEmpty =6;
+		All=7;
+		Any =8;
+		FirstOrDefault=9;
+		First=10;
+		SingleOrDefault =11;
+		Single=12;
+		Where=13;
+		Skip=14;
+		Take=15;
+		Count=16;
+		Order=17;
+		OrderDesc=18;
+		OrderThen=19;
+		OrderDescThen=20;
+
+	}
+	MethodName Method = 1;
+	string CustomName =2;
+}

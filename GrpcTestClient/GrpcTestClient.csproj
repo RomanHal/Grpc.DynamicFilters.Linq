@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Grpc.Net.Client" Version="2.80.0" />
+	  <PackageReference Include="Grpc.Tools" Version="2.80.0">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+	  </PackageReference>
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\Grpc.DynamicFilters.Linq.Client\Grpc.DynamicFilters.Linq.Client.csproj" />
+  </ItemGroup>
+
+	<ItemGroup>
+		<Protobuf Include="..\Grpc.DynamicFilters.Linq\Protos\ExpressionNode.proto" GrpcServices="None" CompileOutputs="false" />
+		<Protobuf Include="..\Grpc.DynamicFilters.Linq\Protos\ScalarResponse.proto" GrpcServices="None" CompileOutputs="false" />
+		<Protobuf Include="Protos\greet.proto" GrpcServices="Client" AdditionalImportDirs="..\Grpc.DynamicFilters.Linq\Protos\" />
+	</ItemGroup>
+	
+</Project>
