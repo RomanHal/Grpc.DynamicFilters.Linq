@@ -37,6 +37,29 @@ namespace Grpc.DynamicFilters.Linq.Client
             return node;
         }
 
+        protected override Expression VisitUnary(UnaryExpression node)
+        {
+            switch (node.NodeType)
+            {
+                case ExpressionType.Negate:
+                case ExpressionType.NegateChecked:
+                    var negateNode = new UnaryNode() { NodeType = UnaryNode.Types.UnaryType.Negate };
+                    Visit(node.Operand);
+                    negateNode.Body = Translated.Pop();
+                    Translated.Push(new ExpressionNode { Unary = negateNode });
+                    break;
+                case ExpressionType.Quote:
+                    var quoteNode = new UnaryNode() { NodeType = UnaryNode.Types.UnaryType.Quote };
+                    Visit(node.Operand);
+                    quoteNode.Body = Translated.Pop();
+                    Translated.Push(new ExpressionNode { Unary = quoteNode });
+                    break;
+                default: throw new NotSupportedException($"{node.NodeType} is not supported.");
+            }
+
+            return node;
+        }
+
 
         protected override Expression VisitBinary(BinaryExpression node)
         {
@@ -47,7 +70,6 @@ namespace Grpc.DynamicFilters.Linq.Client
                 case ExpressionType.OrElse:
                 case ExpressionType.Or:
                 case ExpressionType.ExclusiveOr:
-                case ExpressionType.Negate:
                     HandleLogicalBinary(node);
                     break;
 
@@ -60,6 +82,16 @@ namespace Grpc.DynamicFilters.Linq.Client
                     HandleComparisonBinary(node);
                     break;
 
+                case ExpressionType.Add:
+                case ExpressionType.AddChecked:
+                case ExpressionType.Subtract:
+                case ExpressionType.SubtractChecked:
+                case ExpressionType.Multiply:
+                case ExpressionType.MultiplyChecked:
+                case ExpressionType.Divide:
+                case ExpressionType.Modulo:
+                    HandleArithmeticalBinary(node);
+                    break;
                 default: throw new NotSupportedException($"{node.NodeType} is not supported.");
             }
 
@@ -68,20 +100,35 @@ namespace Grpc.DynamicFilters.Linq.Client
             return node;
         }
 
+        private void HandleArithmeticalBinary(BinaryExpression node)
+        {
+            var wrappingNode = new ExpressionNode();
+            var comparisonNode = new ArithmeticalNode();
+
+            (comparisonNode.LeftNode, comparisonNode.RightNode) = SetLeftAndRightNodes(node);
+
+            comparisonNode.Operator = node.NodeType switch
+            {
+                ExpressionType.Add => ArithmeticalNode.Types.ArtmethicalOperator.Add,
+                ExpressionType.AddChecked => ArithmeticalNode.Types.ArtmethicalOperator.Add,
+                ExpressionType.Subtract => ArithmeticalNode.Types.ArtmethicalOperator.Substract,
+                ExpressionType.SubtractChecked => ArithmeticalNode.Types.ArtmethicalOperator.Substract,
+                ExpressionType.Multiply => ArithmeticalNode.Types.ArtmethicalOperator.Multiply,
+                ExpressionType.MultiplyChecked => ArithmeticalNode.Types.ArtmethicalOperator.Multiply,
+                ExpressionType.Divide => ArithmeticalNode.Types.ArtmethicalOperator.Divide,
+                ExpressionType.Modulo => ArithmeticalNode.Types.ArtmethicalOperator.Modulo,
+                _ => throw new NotSupportedException($"{nameof(ComparisonNode)} does not support {node.NodeType}.")
+            };
+            wrappingNode.Arithmetical = comparisonNode;
+            Translated.Push(wrappingNode);
+        }
+
         private void HandleComparisonBinary(BinaryExpression node)
         {
             var wrappingNode = new ExpressionNode();
             var comparisonNode = new ComparisonNode();
 
-            Visit(node.Right);
-            var translatedRight = Translated.Pop();
-
-            Visit(node.Left);
-
-            var translatedLeft = Translated.Pop();
-
-            comparisonNode.LeftNode = translatedLeft;
-            comparisonNode.RightNode = translatedRight;
+            (comparisonNode.LeftNode, comparisonNode.RightNode) = SetLeftAndRightNodes(node);
 
             comparisonNode.Comparison = node.NodeType switch
             {
@@ -100,8 +147,25 @@ namespace Grpc.DynamicFilters.Linq.Client
         private void HandleLogicalBinary(BinaryExpression node)
         {
             var wrappingNode = new ExpressionNode();
-            var comparisonNode = new ComparisonNode();
+            var comparisonNode = new LogicalNode();
 
+            (comparisonNode.LeftNode, comparisonNode.RightNode) = SetLeftAndRightNodes(node);
+
+            comparisonNode.Operator = node.NodeType switch
+            {
+                ExpressionType.And => LogicalNode.Types.LogicalOperator.And,
+                ExpressionType.AndAlso => LogicalNode.Types.LogicalOperator.And,
+                ExpressionType.Or => LogicalNode.Types.LogicalOperator.Or,
+                ExpressionType.OrElse => LogicalNode.Types.LogicalOperator.Or,
+                ExpressionType.ExclusiveOr => LogicalNode.Types.LogicalOperator.Xor,
+                _ => throw new NotSupportedException($"{nameof(ComparisonNode)} does not support {node.NodeType}.")
+            };
+            wrappingNode.Logical = comparisonNode;
+            Translated.Push(wrappingNode);
+        }
+
+        private (ExpressionNode left, ExpressionNode right) SetLeftAndRightNodes(BinaryExpression node)
+        {
             Visit(node.Right);
             var translatedRight = Translated.Pop();
 
@@ -109,21 +173,7 @@ namespace Grpc.DynamicFilters.Linq.Client
 
             var translatedLeft = Translated.Pop();
 
-            comparisonNode.LeftNode = translatedLeft;
-            comparisonNode.RightNode = translatedRight;
-
-            comparisonNode.Comparison = node.NodeType switch
-            {
-                ExpressionType.GreaterThan => ComparisonNode.Types.ComparisonType.Greater,
-                ExpressionType.GreaterThanOrEqual => ComparisonNode.Types.ComparisonType.GreaterOrEqual,
-                ExpressionType.LessThan => ComparisonNode.Types.ComparisonType.Less,
-                ExpressionType.LessThanOrEqual => ComparisonNode.Types.ComparisonType.LessOrEqual,
-                ExpressionType.Equal => ComparisonNode.Types.ComparisonType.Equal,
-                ExpressionType.NotEqual => ComparisonNode.Types.ComparisonType.NotEqual,
-                _ => throw new NotSupportedException($"{nameof(ComparisonNode)} does not support {node.NodeType}.")
-            };
-            wrappingNode.Comparison = comparisonNode;
-            Translated.Push(wrappingNode);
+            return (translatedLeft, translatedRight);
         }
 
         protected override Expression VisitMethodCall(MethodCallExpression node)

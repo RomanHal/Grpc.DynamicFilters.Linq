@@ -145,7 +145,7 @@ namespace Grpc.DynamicFilters.Linq.Server.MethodsInfos
             bool isQueryable = typeof(IQueryable).IsAssignableFrom(parameterExpressions[0].Type);
             var method = isQueryable ? methodQueryable : methodEnumerable;
             var methodOverload = isQueryable ? 1 : 2;
-            var types = isQueryable ? parameterExpressions[1].Type.GenericTypeArguments : parameterExpressions[1].Type.GenericTypeArguments;
+            var types = isQueryable ? parameterExpressions[1].Type.GenericTypeArguments.Single().GenericTypeArguments : parameterExpressions[1].Type.GenericTypeArguments;
             return _orderCache.GetOrAdd((types[0], types[1], methodName, methodOverload), method.MakeGenericMethod(types));
         }
 
@@ -159,13 +159,13 @@ namespace Grpc.DynamicFilters.Linq.Server.MethodsInfos
                 int methodOverload = 0;
                 if (isQueryable)
                 {
-                    var funcArgsCount = parameterExpressions[1].Type.GenericTypeArguments.Length;//.Single().GenericTypeArguments.Length;
+                    var funcArgsCount = parameterExpressions[1].Type.GenericTypeArguments.Single().GenericTypeArguments.Length;
                     method = funcArgsCount == 2 ? QueryableMethodInfos.Where : QueryableMethodInfos.WhereIndex;
                     methodOverload = (funcArgsCount == 2) ? 1 : 2;
                 }
                 else
                 {
-                    var funcArgsCount = parameterExpressions[1].Type.GetGenericArguments().Length;
+                    var funcArgsCount = parameterExpressions[1].Type.GenericTypeArguments.Length;
                     method = funcArgsCount == 2 ? EnumerableMethodInfos.Where : EnumerableMethodInfos.WhereIndex;
                     methodOverload = (funcArgsCount == 2) ? 3 : 4;
                 }

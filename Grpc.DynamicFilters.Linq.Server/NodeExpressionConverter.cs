@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Xml.Linq;
 
 namespace Grpc.DynamicFilters.Linq.Server
 {
@@ -35,12 +36,16 @@ namespace Grpc.DynamicFilters.Linq.Server
             {
                 case ExpressionNode.NodeValueOneofCase.None:
                     throw new NotImplementedException();
+                case ExpressionNode.NodeValueOneofCase.Root:
+                    return GetRootExpression();
                 case ExpressionNode.NodeValueOneofCase.Value:
                     return ConvertToConstExpression(node.Value);
                 case ExpressionNode.NodeValueOneofCase.Logical:
                     return ConvertToLogicalExpression(node.Logical);
                 case ExpressionNode.NodeValueOneofCase.Comparison:
                     return ConvertToComparisonExpression(node.Comparison);
+                case ExpressionNode.NodeValueOneofCase.Arithmetical:
+                    return ConvertToArithmeticalExpression(node.Arithmetical);
                 case ExpressionNode.NodeValueOneofCase.Call:
                     return ConvertToCallExpression(node.Call);
                 case ExpressionNode.NodeValueOneofCase.Lambda:
@@ -49,14 +54,45 @@ namespace Grpc.DynamicFilters.Linq.Server
                     return ConvertToPropertExpression(node.Property);
                 case ExpressionNode.NodeValueOneofCase.Param:
                     return ConvertToParamExpression(node.Param);
-                case ExpressionNode.NodeValueOneofCase.Root:
-                    return GetRootExpression();
+                case ExpressionNode.NodeValueOneofCase.Unary:
+                    return ConvertToUnaryExpression(node.Unary);
                 default: throw new NotSupportedException($"Value {node.NodeValueCase} of {nameof(ExpressionNode.NodeValueOneofCase)} is not supported");
             }
 
 
         }
 
+        private Expression ConvertToUnaryExpression(UnaryNode unary)
+        {
+
+            switch ( unary.NodeType)
+            {
+                case UnaryNode.Types.UnaryType.Negate:
+                    return Expression.Negate(Convert(unary.Body));
+                case UnaryNode.Types.UnaryType.Quote:
+                    return Expression.Quote(Convert(unary.Body));
+
+                default: throw new NotSupportedException($"Value {unary.NodeType} of {nameof(UnaryNode.Types.UnaryType)} is not supported");
+            }
+        }
+
+        private Expression ConvertToArithmeticalExpression(ArithmeticalNode comparison)
+        {
+            {
+                var leftExpression = Convert(comparison.LeftNode);
+                var rightExpression = Convert(comparison.RightNode);
+
+                return comparison.Operator switch
+                {
+                    ArithmeticalNode.Types.ArtmethicalOperator.Add => Expression.GreaterThan(leftExpression, rightExpression),
+                    ArithmeticalNode.Types.ArtmethicalOperator.Substract => Expression.GreaterThanOrEqual(leftExpression, rightExpression),
+                    ArithmeticalNode.Types.ArtmethicalOperator.Divide => Expression.LessThan(leftExpression, rightExpression),
+                    ArithmeticalNode.Types.ArtmethicalOperator.Multiply => Expression.LessThanOrEqual(leftExpression, rightExpression),
+                    ArithmeticalNode.Types.ArtmethicalOperator.Modulo => Expression.LessThanOrEqual(leftExpression, rightExpression),
+                    _ => throw new NotSupportedException($"Value {comparison.Operator} of {nameof(ArithmeticalNode.Types.ArtmethicalOperator)} is not supported"),
+                };
+            }
+        }
         private Expression GetRootExpression()
         {
             if (_source == null)
@@ -141,11 +177,8 @@ namespace Grpc.DynamicFilters.Linq.Server
             return logical.Operator switch
             {
                 LogicalNode.Types.LogicalOperator.And => Expression.AndAlso(leftExpression, Convert(logical.LeftNode)),
-                LogicalNode.Types.LogicalOperator.Nand => Expression.Not(Expression.AndAlso(leftExpression, Convert(logical.LeftNode))),
                 LogicalNode.Types.LogicalOperator.Or => Expression.OrElse(leftExpression, Convert(logical.LeftNode)),
-                LogicalNode.Types.LogicalOperator.Nor => Expression.Not(Expression.OrElse(leftExpression, Convert(logical.LeftNode))),
                 LogicalNode.Types.LogicalOperator.Xor => Expression.ExclusiveOr(leftExpression, Convert(logical.LeftNode)),
-                LogicalNode.Types.LogicalOperator.Xnor => Expression.Not(Expression.ExclusiveOr(leftExpression, Convert(logical.LeftNode))),
                 _ => throw new NotSupportedException($"Value {logical.Operator} of {nameof(LogicalNode.Types.LogicalOperator)} is not supported`")
             };
 

@@ -10,14 +10,16 @@ message ExpressionNode
 {
 	oneof NodeValue 
 	{
-		ValueNode value = 1;
-		LogicalNode logical = 2;
-		ComparisonNode comparison = 3;
-		CallNode call = 4;
-		LambdaNode lambda = 5;
-		PropertyNode property =6;
-		ParameterNode param =7;
-		bool root=8;
+		bool root=1;
+		ValueNode value = 2;
+		LogicalNode logical = 3;
+		ComparisonNode comparison = 4;
+		ArithmeticalNode arithmetical =5;
+		CallNode call = 6;
+		LambdaNode lambda = 7;
+		PropertyNode property =8;
+		ParameterNode param =9;
+		UnaryNode unary =10;
 	}
 }
 
@@ -42,6 +44,7 @@ message ValueNode
 	bool nullable = 15;
 }
 
+
 message ListValue
 {
 	repeated ValueNode values = 1;
@@ -55,16 +58,30 @@ message LogicalNode
 	{
 		Unknown = 0;
 		And =1;
-		Nand =2;
-		Or =3;
-		Nor =4;
-		Xor =5;
-		Xnor =6;
+		Or =2;
+		Xor =3;
 	}
 	ExpressionNode LeftNode=1;
 	LogicalOperator Operator =2;
 	ExpressionNode RightNode =3;
 }
+
+message ArithmeticalNode
+{
+	enum ArtmethicalOperator
+	{
+		Unknown = 0;
+		Add =1;
+		Substract =2;
+		Divide =3;
+		Multiply =4;
+		Modulo =5;
+	}
+	ExpressionNode LeftNode=1;
+	ArtmethicalOperator Operator =2;
+	ExpressionNode RightNode =3;
+}
+
 
 message PropertyNode
 {
@@ -139,4 +156,16 @@ message MethodInfoValue
 	}
 	MethodName Method = 1;
 	string CustomName =2;
+}
+
+message UnaryNode
+{
+	enum UnaryType
+	{
+		Unknown=0;
+		Negate=1;
+		Quote=2;
+	}
+	UnaryType NodeType=1;
+	ExpressionNode Body=2;
 }

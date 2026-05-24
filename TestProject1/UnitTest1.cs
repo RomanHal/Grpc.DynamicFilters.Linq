@@ -128,7 +128,7 @@ namespace TestProject1
         {
             var dbContext = CreateDbContext();
             var set = dbContext.Set<TestObj>();
-            var list = new List<TestObj>().AsQueryable().Where(c => c.Strings.Count() > 12);
+            var list = new List<TestObj>().AsQueryable().Where(c => c.Strings.Where(c=>c.Length >2).Any());
             var visitor = new ExpressionTreeVisitor<TestObj>().Translate(list.Expression);
             var converter = new NodeExpressionConverter<List<TestObj>>(new MethodInfoValueToMethodInfoConverter());
             var expression = converter.ConverAppend(set.AsQueryable().Expression, visitor);
@@ -207,7 +207,14 @@ namespace TestProject1
         }
 
         [Fact]
-        public void AddNotSupported()
+        public void AddSupported()
+        {
+                var list = new List<TestObj>().AsQueryable().Where(c => c.Strings.Any(a => a == "bbb" + "x"));
+                var visitor = new ExpressionTreeVisitor<TestObj>().Translate(list.Expression);
+        }
+
+        [Fact]
+        public void ExternalParameterNotSupported()
         {
             Assert.Throws<NotSupportedException>(() =>
             {
@@ -216,6 +223,8 @@ namespace TestProject1
                 var visitor = new ExpressionTreeVisitor<TestObj>().Translate(list.Expression);
             });
         }
+
+
 
         [Fact]
         public void StringFormatNotSupported()
